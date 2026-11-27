@@ -144,8 +144,8 @@ TypeScript interfaces disappear at runtime. If a DI container is chosen later, i
 
 - A fresh clone must start with one command, without copying or editing a file first. Local-only defaults are fine; real secrets are not.
 - Settings come from `.env` at the project root (committed local defaults: `APP_PORT`, `APP_HOST`). Personal overrides go in `.env.local`, which is git-ignored. Real environment variables win over both files.
-- Commands: none yet. Add them here when they exist.
+- Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm run lint`, `npm run format`, `npm run format:check`.
 
 ## Source
 
-Adapted from [BE Code Convention v1.1](https://app.notion.com/p/3feb7959e61281158513eba8778988f8). Where this file differs (the `drivers/` and `config/` folders, the `/health` exception), this file wins for this project. Ask me when a rule is unclear.
+Adapted from the BE Code Convention v1.1 (a private Notion page). Where this file differs (the `drivers/` and `config/` folders), this file wins for this project. Ask me when a rule is unclear.
