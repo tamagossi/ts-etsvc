@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export interface AppConfig {
+  databaseUrl: string
   host: string
   port: number
 }
@@ -24,16 +25,17 @@ const readPort = (name: string): number => {
   return port
 }
 
-const readHost = (name: string): string => {
-  const host = process.env[name]
-  if (!host) throw new Error(`${name} must be set`)
+const readString = (name: string): string => {
+  const value = process.env[name]
+  if (!value) throw new Error(`${name} must be set`)
 
-  return host
+  return value
 }
 
 export const loadConfig = (): AppConfig => {
   return {
-    host: readHost('APP_HOST'),
+    databaseUrl: readString('DATABASE_URL'),
+    host: readString('APP_HOST'),
     port: readPort('APP_PORT'),
   }
 }

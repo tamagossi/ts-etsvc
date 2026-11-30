@@ -1,12 +1,17 @@
+import type { FastifyInstance } from 'fastify'
+
 import { buildApp } from './app.js'
 import { loadConfig } from './config/config.js'
+import { createDatabase } from './drivers/postgres/database.js'
 
-const app = await buildApp()
+let app: FastifyInstance | undefined
 
 try {
-  const { host, port } = loadConfig()
+  const { databaseUrl, host, port } = loadConfig()
+  app = await buildApp(createDatabase(databaseUrl))
   await app.listen({ host, port })
 } catch (error) {
-  app.log.error(error)
+  if (app) app.log.error(error)
+  else console.error(error)
   process.exit(1)
 }
