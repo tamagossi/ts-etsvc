@@ -1,4 +1,6 @@
-import type { DatabasePinger } from './interfaces/database-pinger.interface.js'
+interface DatabasePinger {
+  ping(): Promise<void>
+}
 
 export const createCheckHealth = (pinger: DatabasePinger) => {
   return async (): Promise<void> => {
