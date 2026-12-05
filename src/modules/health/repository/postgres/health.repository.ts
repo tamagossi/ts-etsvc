@@ -1,9 +1,8 @@
 import { sql, type Kysely } from 'kysely'
 
 import type { Database } from '../../../../drivers/postgres/schema.js'
-import type { DatabasePinger } from '../../usecase/interfaces/database-pinger.interface.js'
 
-export const createHealthRepository = (db: Kysely<Database>): DatabasePinger => ({
+export const createHealthRepository = (db: Kysely<Database>) => ({
   ping: async (): Promise<void> => {
     await sql`select 1`.execute(db)
   },
