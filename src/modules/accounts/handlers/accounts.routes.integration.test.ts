@@ -76,10 +76,11 @@ describe('POST /api/v1/accounts', () => {
     assert.ok(response.json().errors.length > 0)
   })
 
-  it('returns 400 for an unknown field such as balance', async () => {
+  it('ignores an unknown field such as balance, so the balance stays 0', async () => {
     const response = await createAccount({ balance: 999, name: 'X', type: 'cash' })
 
-    assert.equal(response.statusCode, 400)
+    assert.equal(response.statusCode, 201)
+    assert.equal(response.json().balance, 0)
   })
 
   it('returns 422 for a currency that is not in the table', async () => {
@@ -142,7 +143,7 @@ describe('PATCH /api/v1/accounts/:id', () => {
     assert.equal(response.json().name, 'New')
   })
 
-  it('returns 400 when the body tries to change the balance', async () => {
+  it('returns 400 when the only field sent is balance, which PATCH drops', async () => {
     const created = (await createAccount({ name: 'Wallet', type: 'cash' })).json()
 
     const response = await app.inject({
@@ -152,6 +153,21 @@ describe('PATCH /api/v1/accounts/:id', () => {
     })
 
     assert.equal(response.statusCode, 400)
+    assert.equal(response.json().code, 'validation_failed')
+  })
+
+  it('ignores balance when it comes with a real change', async () => {
+    const created = (await createAccount({ name: 'Wallet', type: 'cash' })).json()
+
+    const response = await app.inject({
+      method: 'PATCH',
+      payload: { balance: 100, name: 'Renamed' },
+      url: `/api/v1/accounts/${created.id}`,
+    })
+
+    assert.equal(response.statusCode, 200)
+    assert.equal(response.json().name, 'Renamed')
+    assert.equal(response.json().balance, 0)
   })
 
   it('returns 422 when a type change would make a negative balance invalid', async () => {

@@ -1,4 +1,4 @@
-import { notFound } from '../../../shared/errors/app-error.js'
+import { AppError, notFound } from '../../../shared/errors/app-error.js'
 import type { Category, CategoryKind } from '../model/category.model.js'
 import type {
   CategoriesRepository,
@@ -44,11 +44,17 @@ export const createCategoriesUsecase = ({ ownerId, repository }: CategoriesUseca
     },
 
     update: async (id: number, patch: CategoryPatch): Promise<Category> => {
-      await getOrThrow(id)
-      const updated = await repository.updateActive(ownerId, id, {
+      // Unknown fields are dropped before this point, so an empty patch can still arrive.
+      const changes = {
         ...(patch.kind !== undefined ? { kind: patch.kind } : {}),
         ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
-      })
+      }
+      if (Object.keys(changes).length === 0) {
+        throw new AppError(400, 'validation_failed', 'Send at least one of name or kind.')
+      }
+
+      await getOrThrow(id)
+      const updated = await repository.updateActive(ownerId, id, changes)
       if (!updated) throw notFound('Category not found.')
 
       return updated

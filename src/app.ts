@@ -16,8 +16,8 @@ import { AppError } from './shared/errors/app-error.js'
 import { toProblem } from './shared/errors/problem.js'
 
 export const buildApp = async (db: Kysely<Database>): Promise<FastifyInstance> => {
-  // Unknown fields are an error, not silently dropped (Fastify's default strips them).
-  const app = Fastify({ ajv: { customOptions: { removeAdditional: false } }, logger: true })
+  // Unknown body fields are dropped by Fastify's default validator, so clients may send extra fields safely.
+  const app = Fastify({ logger: true })
   const checkHealth = createCheckHealth(createHealthRepository(db))
 
   // Until auth exists, every request acts as the single seeded user.

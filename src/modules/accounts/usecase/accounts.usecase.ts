@@ -96,11 +96,17 @@ export const createAccountsUsecase = ({ ownerId, repository }: AccountsUsecaseDe
     },
 
     update: async (id: number, patch: AccountPatch): Promise<Account> => {
-      await getOrThrow(id)
-      const updated = await repository.updateActive(ownerId, id, {
+      // Unknown fields (such as balance) are dropped before this point, so an empty patch can still arrive.
+      const changes = {
         ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
         ...(patch.type !== undefined ? { type: patch.type } : {}),
-      })
+      }
+      if (Object.keys(changes).length === 0) {
+        throw new AppError(400, 'validation_failed', 'Send at least one of name or type.')
+      }
+
+      await getOrThrow(id)
+      const updated = await repository.updateActive(ownerId, id, changes)
       // The row can disappear between the read and the update (soft delete elsewhere). Treat as missing.
       if (!updated) throw notFound('Account not found.')
 
