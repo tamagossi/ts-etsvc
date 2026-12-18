@@ -8,7 +8,10 @@
     "dev": "tsx watch src/main.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "migrate": "tsx src/drivers/postgres/migrate.ts up",
+    "migrate:down": "tsx src/drivers/postgres/migrate.ts down",
+    "test": "node --import tsx --test --test-concurrency=1 \"src/**/*.test.ts\""
   },
   "license": "UNLICENSED",
   "type": "module",
