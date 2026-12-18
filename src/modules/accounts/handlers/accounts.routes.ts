@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import type { AccountsUsecase } from '../usecase/accounts.usecase.js'
 import { accountSchemas, toAccountResponse } from '../utils/account.dto.js'
@@ -28,59 +28,78 @@ export const accountsRoutes = async (
   app.post<{ Body: CreateBody }>(
     '/accounts',
     { schema: accountSchemas.create },
-    async (request, reply) => {
-      const account = await accountsUsecase.create({
-        ...(request.body.currency !== undefined ? { currency: request.body.currency } : {}),
-        name: request.body.name,
-        ...(request.body.opening_balance !== undefined
-          ? { openingBalance: request.body.opening_balance }
-          : {}),
-        type: request.body.type,
-      })
-
-      return reply.code(201).send(toAccountResponse(account))
-    },
+    createAccountHandler(accountsUsecase),
   )
 
   app.get<{ Querystring: { limit: number; offset: number } }>(
     '/accounts',
     { schema: accountSchemas.list },
-    async (request) => {
-      const { limit, offset } = request.query
-      const { rows, total } = await accountsUsecase.list({ limit, offset })
-
-      return {
-        data: rows.map(toAccountResponse),
-        metadata: { limit, offset, total_data: total },
-      }
-    },
+    listAccountsHandler(accountsUsecase),
   )
 
   app.get<{ Params: { id: number } }>(
     '/accounts/:id',
     { schema: accountSchemas.get },
-    async (request) => {
-      return toAccountResponse(await accountsUsecase.get(request.params.id))
-    },
+    getAccountHandler(accountsUsecase),
   )
 
   app.patch<{ Body: PatchBody; Params: { id: number } }>(
     '/accounts/:id',
     { schema: accountSchemas.update },
-    async (request) => {
-      const account = await accountsUsecase.update(request.params.id, request.body)
-
-      return toAccountResponse(account)
-    },
+    updateAccountHandler(accountsUsecase),
   )
 
   app.delete<{ Params: { id: number } }>(
     '/accounts/:id',
     { schema: accountSchemas.remove },
-    async (request, reply) => {
-      await accountsUsecase.remove(request.params.id)
-
-      return reply.code(204).send()
-    },
+    removeAccountHandler(accountsUsecase),
   )
 }
+
+const createAccountHandler =
+  (accountsUsecase: AccountsUsecase) =>
+  async (request: FastifyRequest<{ Body: CreateBody }>, reply: FastifyReply) => {
+    const account = await accountsUsecase.create({
+      ...(request.body.currency !== undefined ? { currency: request.body.currency } : {}),
+      name: request.body.name,
+      ...(request.body.opening_balance !== undefined
+        ? { openingBalance: request.body.opening_balance }
+        : {}),
+      type: request.body.type,
+    })
+
+    return reply.code(201).send(toAccountResponse(account))
+  }
+
+const listAccountsHandler =
+  (accountsUsecase: AccountsUsecase) =>
+  async (request: FastifyRequest<{ Querystring: { limit: number; offset: number } }>) => {
+    const { limit, offset } = request.query
+    const { rows, total } = await accountsUsecase.list({ limit, offset })
+
+    return {
+      data: rows.map(toAccountResponse),
+      metadata: { limit, offset, total_data: total },
+    }
+  }
+
+const getAccountHandler =
+  (accountsUsecase: AccountsUsecase) =>
+  async (request: FastifyRequest<{ Params: { id: number } }>) =>
+    toAccountResponse(await accountsUsecase.get(request.params.id))
+
+const updateAccountHandler =
+  (accountsUsecase: AccountsUsecase) =>
+  async (request: FastifyRequest<{ Body: PatchBody; Params: { id: number } }>) => {
+    const account = await accountsUsecase.update(request.params.id, request.body)
+
+    return toAccountResponse(account)
+  }
+
+const removeAccountHandler =
+  (accountsUsecase: AccountsUsecase) =>
+  async (request: FastifyRequest<{ Params: { id: number } }>, reply: FastifyReply) => {
+    await accountsUsecase.remove(request.params.id)
+
+    return reply.code(204).send()
+  }

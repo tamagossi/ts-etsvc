@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import type { CategoriesUsecase } from '../usecase/categories.usecase.js'
 import { categorySchemas, toCategoryResponse } from '../utils/category.dto.js'
@@ -26,47 +26,68 @@ export const categoriesRoutes = async (
   app.post<{ Body: CreateBody }>(
     '/categories',
     { schema: categorySchemas.create },
-    async (request, reply) => {
-      const category = await categoriesUsecase.create(request.body)
-
-      return reply.code(201).send(toCategoryResponse(category))
-    },
+    createCategoryHandler(categoriesUsecase),
   )
 
   app.get<{ Querystring: { limit: number; offset: number } }>(
     '/categories',
     { schema: categorySchemas.list },
-    async (request) => {
-      const { limit, offset } = request.query
-      const { rows, total } = await categoriesUsecase.list({ limit, offset })
-
-      return {
-        data: rows.map(toCategoryResponse),
-        metadata: { limit, offset, total_data: total },
-      }
-    },
+    listCategoriesHandler(categoriesUsecase),
   )
 
   app.get<{ Params: { id: number } }>(
     '/categories/:id',
     { schema: categorySchemas.get },
-    async (request) => toCategoryResponse(await categoriesUsecase.get(request.params.id)),
+    getCategoryHandler(categoriesUsecase),
   )
 
   app.patch<{ Body: PatchBody; Params: { id: number } }>(
     '/categories/:id',
     { schema: categorySchemas.update },
-    async (request) =>
-      toCategoryResponse(await categoriesUsecase.update(request.params.id, request.body)),
+    updateCategoryHandler(categoriesUsecase),
   )
 
   app.delete<{ Params: { id: number } }>(
     '/categories/:id',
     { schema: categorySchemas.remove },
-    async (request, reply) => {
-      await categoriesUsecase.remove(request.params.id)
-
-      return reply.code(204).send()
-    },
+    removeCategoryHandler(categoriesUsecase),
   )
 }
+
+const createCategoryHandler =
+  (categoriesUsecase: CategoriesUsecase) =>
+  async (request: FastifyRequest<{ Body: CreateBody }>, reply: FastifyReply) => {
+    const category = await categoriesUsecase.create(request.body)
+
+    return reply.code(201).send(toCategoryResponse(category))
+  }
+
+const listCategoriesHandler =
+  (categoriesUsecase: CategoriesUsecase) =>
+  async (request: FastifyRequest<{ Querystring: { limit: number; offset: number } }>) => {
+    const { limit, offset } = request.query
+    const { rows, total } = await categoriesUsecase.list({ limit, offset })
+
+    return {
+      data: rows.map(toCategoryResponse),
+      metadata: { limit, offset, total_data: total },
+    }
+  }
+
+const getCategoryHandler =
+  (categoriesUsecase: CategoriesUsecase) =>
+  async (request: FastifyRequest<{ Params: { id: number } }>) =>
+    toCategoryResponse(await categoriesUsecase.get(request.params.id))
+
+const updateCategoryHandler =
+  (categoriesUsecase: CategoriesUsecase) =>
+  async (request: FastifyRequest<{ Body: PatchBody; Params: { id: number } }>) =>
+    toCategoryResponse(await categoriesUsecase.update(request.params.id, request.body))
+
+const removeCategoryHandler =
+  (categoriesUsecase: CategoriesUsecase) =>
+  async (request: FastifyRequest<{ Params: { id: number } }>, reply: FastifyReply) => {
+    await categoriesUsecase.remove(request.params.id)
+
+    return reply.code(204).send()
+  }
