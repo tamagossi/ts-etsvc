@@ -11,12 +11,13 @@ Expense tracker API. A learning project. Pass test: a fresh clone starts with on
 
 ## Status
 
-Setup only. TypeScript, Fastify and `src/app.ts` exist. No routes, no database and no `main.ts` yet.
+Week 2 built: users, accounts and categories tables with constraints, migrations with up and down, the accounts and categories API, and tests. Design notes are in `docs/sdd/p1-w2-accounts-categories.md`.
 
 ## Tech stack
 
 - Decided: TypeScript, Node.js, PostgreSQL, Docker Compose, Fastify, npm.
-- Not decided: database library, migration tool, test runner, linter, formatter, load test tool, host. Ask me before choosing any of them.
+- Decided (week 2): Kysely as the database library and its built-in Migrator for migrations; `node:test` with `tsx` as the test runner.
+- Not decided: linter and formatter changes, load test tool, host.
 
 ## Architecture: three layers
 
