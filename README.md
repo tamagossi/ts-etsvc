@@ -51,7 +51,7 @@ Each step builds on the one before it. Each has a "Done when" check.
 | 9   | Stress test (stretch)                  | 4    | speed and errors are recorded                                            |
 | 10  | Protect and deploy (stretch)           | 4    | public `/api/v1/health` works and writes need an API key                 |
 
-**Status:** step 1 is done. Docker is next.
+**Status:** steps 1 to 6 are done. Accounts and categories have tables, migrations, an API and tests. The monthly report and transactions are next.
 
 ## Run
 
@@ -82,10 +82,20 @@ The port and host come from `.env`. Personal overrides go in `.env.local`, which
 | `npm run lint`         | Runs ESLint                                       |
 | `npm run format`       | Formats the code with Prettier                    |
 | `npm run format:check` | Checks formatting without changing files          |
+| `npm run migrate`      | Applies all pending database migrations           |
+| `npm run migrate:down` | Undoes the last migration                         |
+| `npm test`             | Runs the unit and integration tests               |
 
 ## Test
 
-Coming in step 6.
+The integration tests need the database. Start it, then run the tests:
+
+```bash
+docker compose up -d db
+npm test
+```
+
+The tests use a separate database, the dev database name with `_test` added (`etsvc_test` with the defaults), so your dev data is never touched. Unit tests run without a database.
 
 ## Project layout
 
