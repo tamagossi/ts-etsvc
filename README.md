@@ -59,8 +59,12 @@ Requires Node.js 24 and npm.
 
 ```bash
 npm install
+docker compose up -d db
+npm run migrate
 npm run dev
 ```
+
+With Docker, `docker compose up --build` runs everything in order: the database, the `migrate` job, then the app. Migrations never run inside the app.
 
 In another terminal:
 

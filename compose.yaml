@@ -1,14 +1,28 @@
 services:
-  app:
+  # One-shot job: applies database migrations, then exits. The app waits for it to succeed.
+  migrate:
     build: .
-    ports:
-      - '3000:3000'
+    image: ts-etsvc:local
+    command: ['node', 'dist/drivers/postgres/migrate.js', 'up']
+    restart: 'no'
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-expense}:${POSTGRES_PASSWORD:-expense_local}@db:5432/${POSTGRES_DB:-expense}
     depends_on:
       db:
         condition: service_healthy
+
+  app:
+    build: .
+    image: ts-etsvc:local
+    ports:
+      - '3000:3000'
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-expense}:${POSTGRES_PASSWORD:-expense_local}@db:5432/${POSTGRES_DB:-expense}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   db:
     image: postgres:17
